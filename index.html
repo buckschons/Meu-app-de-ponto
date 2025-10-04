@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Registro de Ponto Pessoal</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏰</text></svg>" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .current-date {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .quick-stats {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .main-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+        }
+
+        .action-btn:active {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0.95);
+        }
+
+        .action-btn.entrada {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .action-btn.saida {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .time-display {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .time-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .time-value {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .dashboard {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .dashboard h3 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .dashboard-stat {
+            text-align: center;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .dashboard-stat .value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .dashboard-stat .label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .nav-tab.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: bold;
+        }
+
+        .tab-content {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .config-form {
+            display: grid;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .form-group input {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            user-select: none;
+        }
+
+        .history-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            display: grid;
+            gap: 5px;
+        }
+
+        .history-date {
+            font-weight: bold;
+        }
+
+        .history-time {
+            opacity: 0.8;
+        }
+
+        .history-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 20px;
+            opacity: 0.7;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+
+        /* Animações */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Responsividade */
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            .main-actions {
+                flex-direction: column;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⏰ Meu Ponto</h1>
+            <div class="current-date" id="currentDate" aria-live="polite" aria-atomic="true">Carregando...</div>
+        </header>
+
+        <div class="quick-stats" aria-label="Resumo rápido de horas">
+            <div class="stat-item">
+                <div class="stat-label">Horas Hoje</div>
+                <div class="stat-value" id="hoursToday">0.00h</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Horas Extras</div>
+                <div class="stat-value" id="extraHours">0.00h</div>
+            </div>
+        </div>
+
+        <div class="main-actions">
+            <button class="action-btn entrada" id="btnClockIn" title="Registrar Entrada" aria-label="Registrar Entrada">
+                <span style="font-size: 1.5rem;">▶</span>
+                Registrar Entrada
+            </button>
+            <button class="action-btn saida" id="btnClockOut" disabled title="Registrar Saída" aria-label="Registrar Saída">
+                <span style="font-size: 1.5rem;">⏹</span>
+                Registrar Saída
+            </button>
+        </div>
+
+        <div class="time-display" aria-live="polite" aria-atomic="true" aria-label="Último registro">
+            <div class="time-label">Último Registro</div>
+            <div class="time-value" id="lastActionTime">--:--</div>
+            <div class="time-label" id="lastActionType">Nenhum registro hoje</div>
+        </div>
+
+        <section class="dashboard" aria-label="Resumo do dia">
+            <h3>Resumo do Dia</h3>
+            <div class="dashboard-stats">
+                <div class="dashboard-stat">
+                    <div class="label">Entrada</div>
+                    <div class="value" id="clockInTime">--:--</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div class="label">Saída</div>
+                    <div class="value" id="clockOutTime">--:--</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div class="label">Horas Trabalhadas</div>
+                    <div class="value" id="hoursWorked">0.00h</div>
+                </div>
+                <div class="dashboard-stat">
+                    <div class="label">Horas Extras</div>
+                    <div class="value" id="overtime">0.00h</div>
+                </div>
+            </div>
+        </section>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Navegação entre abas">
+            <div class="nav-tab active" data-tab="config" role="tab" tabindex="0" aria-selected="true" aria-controls="configTab" id="tab-config">⚙️ Configurações</div>
+            <div class="nav-tab" data-tab="history" role="tab" tabindex="-1" aria-selected="false" aria-controls="historyTab" id="tab-history">📊 Histórico</div>
+        </nav>
+
+        <section class="tab-content">
+            <div class="tab-pane active" id="configTab" role="tabpanel" aria-labelledby="tab-config">
+                <form class="config-form" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="workStart">Hora de Entrada Padrão</label>
+                        <input type="time" id="workStart" value="09:00" aria-describedby="workStartDesc" />
+                        <small id="workStartDesc" style="opacity:0.8;">Horário padrão para início do expediente</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="workEnd">Hora de Saída Padrão</label>
+                        <input type="time" id="workEnd" value="18:00" aria-describedby="workEndDesc" />
+                        <small id="workEndDesc" style="opacity:0.8;">Horário padrão para fim do expediente</small>
+                    </div>
+                    <button class="save-btn" id="btnSaveConfig" aria-label="Salvar configurações">Salvar Configurações</button>
+                </form>
+            </div>
+            <div class="tab-pane" id="historyTab" role="tabpanel" aria-labelledby="tab-history">
+                <div class="history-list" id="historyList" tabindex="0" aria-live="polite" aria-atomic="true" aria-label="Histórico de registros">
+                    <div class="empty-message">Nenhum registro no histórico</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <button class="fab" id="newDayBtn" title="Iniciar Novo Dia" role="button" tabindex="0" aria-label="Iniciar novo dia">🔄</button>
+
+    <script>
+        // Dados da aplicação
+        let appData = {
+            config: {
+                workStart: '09:00',
+                workEnd: '18:00'
+            },
+            today: {
+                clockIn: null,
+                clockOut: null,
+                date: null
+            },
+            history: []
+        };
+
+        // Elementos DOM
+        const currentDateEl = document.getElementById('currentDate');
+        const hoursTodayEl = document.getElementById('hoursToday');
+        const extraHoursEl = document.getElementById('extraHours');
+        const btnClockIn = document.getElementById('btnClockIn');
+        const btnClockOut = document.getElementById('btnClockOut');
+        const lastActionTimeEl = document.getElementById('lastActionTime');
+        const lastActionTypeEl = document.getElementById('lastActionType');
+        const clockInTimeEl = document.getElementById('clockInTime');
+        const clockOutTimeEl = document.getElementById('clockOutTime');
+        const hoursWorkedEl = document.getElementById('hoursWorked');
+        const overtimeEl = document.getElementById('overtime');
+        const workStartEl = document.getElementById('workStart');
+        const workEndEl = document.getElementById('workEnd');
+        const btnSaveConfig = document.getElementById('btnSaveConfig');
+        const historyListEl = document.getElementById('historyList');
+        const navTabs = document.querySelectorAll('.nav-tab');
+        const tabPanes = document.querySelectorAll('.tab-pane');
+        const newDayBtn = document.getElementById('newDayBtn');
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function () {
+            loadData();
+            updateCurrentDate();
+            updateUI();
+            setupEventListeners();
+
+            // Atualizar a cada minuto
+            setInterval(updateCurrentDate, 60000);
+        });
+
+        // Carregar dados do localStorage
+        function loadData() {
+            const saved = localStorage.getItem('pontoAppData');
+            if (saved) {
+                appData = JSON.parse(saved);
+
+                // Verificar se é um novo dia
+                const today = new Date().toDateString();
+                const lastDate = appData.today.date || null;
+
+                if (lastDate !== today) {
+                    // Salvar registro do dia anterior no histórico se estiver completo
+                    if (appData.today.clockIn && appData.today.clockOut) {
+                        appData.history.push({
+                            date: appData.today.date,
+                            clockIn: appData.today.clockIn,
+                            clockOut: appData.today.clockOut,
+                            hoursWorked: calculateHoursWorked(appData.today.clockIn, appData.today.clockOut),
+                            overtime: calculateOvertime(appData.today.clockIn, appData.today.clockOut)
+                        });
+                    }
+
+                    // Resetar para o novo dia
+                    appData.today = {
+                        clockIn: null,
+                        clockOut: null,
+                        date: today
+                    };
+
+                    saveData();
+                }
+            } else {
+                // Primeira execução
+                appData.today.date = new Date().toDateString();
+                saveData();
+            }
+
+            // Atualizar inputs de configuração
+            workStartEl.value = appData.config.workStart;
+            workEndEl.value = appData.config.workEnd;
+        }
+
+        // Salvar dados no localStorage
+        function saveData() {
+            localStorage.setItem('pontoAppData', JSON.stringify(appData));
+        }
+
+        // Atualizar data atual
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            };
+            currentDateEl.textContent = now.toLocaleDateString('pt-BR', options);
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            btnClockIn.addEventListener('click', clockIn);
+            btnClockOut.addEventListener('click', clockOut);
+            btnSaveConfig.addEventListener('click', saveConfig);
+            newDayBtn.addEventListener('click', startNewDay);
+
+            // Navegação entre abas
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', function () {
+                    const targetTab = this.getAttribute('data-tab');
+
+                    // Atualizar abas ativas
+                    navTabs.forEach(t => {
+                        t.classList.remove('active');
+                        t.setAttribute('aria-selected', 'false');
+                        t.tabIndex = -1;
+                    });
+                    tabPanes.forEach(p => p.classList.remove('active'));
+
+                    this.classList.add('active');
+                    this.setAttribute('aria-selected', 'true');
+                    this.tabIndex = 0;
+                    document.getElementById(targetTab + 'Tab').classList.add('active');
+                    document.getElementById(targetTab + 'Tab').focus();
+                });
+
+                // Permitir navegação por teclado (Enter e Space)
+                tab.addEventListener('keydown', e => {
+                    if (e.key === 'Enter
